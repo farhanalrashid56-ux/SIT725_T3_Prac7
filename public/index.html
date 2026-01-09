@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Reaction Counter (Socket.IO)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    button { padding: 10px 14px; border-radius: 10px; border: 1px solid #ccc; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .big { font-size: 28px; font-weight: 700; }
+    .muted { color: #555; }
+    code { background: #f6f6f6; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Live Reaction Counter</h1>
+  <p class="muted">
+   Here Each browser will be considered as a new user and will be counted
+
+  </p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="muted">Active Users</div>
+        <div id="users" class="big">0</div>
+      </div>
+      <div>
+        <div class="muted">Likes</div>
+        <div id="likes" class="big">0</div>
+      </div>
+      <div>
+        <div class="muted">Claps</div>
+        <div id="claps" class="big">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnLike">👍 Like</button>
+      <button id="btnClap">👏 Clap</button>
+      <button id="btnReset">♻️ Reset</button>
+    </div>
+    <p class="muted" style="margin-top: 12px;">
+      Events used: <code>reaction:add</code>, <code>reaction:reset</code>, <code>state:update</code>
+    </p>
+  </div>
+
+  <!-- Load socket.io BEFORE scripts.js -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="scripts.js"></script>
+</body>
+</html>

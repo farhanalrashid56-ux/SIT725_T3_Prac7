@@ -1,0 +1,14 @@
+{
+  "name": "sit725-prac7-livecounter",
+  "version": "1.0.0",
+  "description": "SIT725 Prac 7 - Express + Socket.IO (Live Reaction Counter)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  }
+}
