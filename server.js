@@ -1,59 +1,47 @@
-const express = require('express');
-const http = require('http');
+const express = require("express");
+const http = require("http");
 
 const app = express();
-const server = http.createServer(app); // Create HTTP server from Express app
-const io = require('socket.io')(server); // Attach Socket.IO to the HTTP server
+const server = http.createServer(app);           // ✅ create HTTP server from Express
+const io = require("socket.io")(server);         // ✅ attach Socket.IO to that server
 
 const PORT = process.env.PORT || 3000;
 
-// Serve static front-end files from /public
-app.use(express.static('public'));
+app.use(express.static("public"));
 
-// Shared (in-memory) state for all connected clients
-const state = {
-  likes: 0,
-  claps: 0,
-  usersOnline: 0,
-};
+// ---- your Socket.IO logic ----
+const state = { likes: 0, claps: 0, usersOnline: 0 };
 
-// Helper: broadcast the current state to everyone
 function broadcastState() {
-  io.emit('state:update', state);
+  io.emit("state:update", state);
 }
 
-io.on('connection', (socket) => {
+io.on("connection", (socket) => {
   state.usersOnline += 1;
-  console.log('User connected:', socket.id);
+  socket.emit("state:update", state);
 
-  // Send current state to the newly connected client
-  socket.emit('state:update', state);
+  socket.on("reaction:add", (payload) => {
+    if (!payload || typeof payload.type !== "string") return;
 
-  // Client sends: { type: 'like' } or { type: 'clap' }
-  socket.on('reaction:add', (payload) => {
-    if (!payload || typeof payload.type !== 'string') return;
-
-    if (payload.type === 'like') state.likes += 1;
-    if (payload.type === 'clap') state.claps += 1;
+    if (payload.type === "like") state.likes += 1;
+    if (payload.type === "clap") state.claps += 1;
 
     broadcastState();
   });
 
-  // Reset counters (simple demo feature)
-  socket.on('reaction:reset', () => {
+  socket.on("reaction:reset", () => {
     state.likes = 0;
     state.claps = 0;
     broadcastState();
   });
 
-  socket.on('disconnect', () => {
+  socket.on("disconnect", () => {
     state.usersOnline = Math.max(0, state.usersOnline - 1);
-    console.log('User disconnected:', socket.id);
     broadcastState();
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+// ✅ lecture style: listen on PORT (no "0.0.0.0" / "127.0.0.1")
+server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
-
